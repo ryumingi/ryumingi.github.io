@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Invalid ISBNs in Open Library and Library of Congress Datasets | Mingi Ryu</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Invalid ISBNs in Open Library and Library of Congress Datasets" />
+<meta name="author" content="Mingi Ryu" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="The short version: Lots of invalid ISBNs, mostly not fixable, and that’s how things are." />
+<meta property="og:description" content="The short version: Lots of invalid ISBNs, mostly not fixable, and that’s how things are." />
+<link rel="canonical" href="https://ryumingi.github.io/dev/2026/10/06/invalid-isbns.html" />
+<meta property="og:url" content="https://ryumingi.github.io/dev/2026/10/06/invalid-isbns.html" />
+<meta property="og:site_name" content="Mingi Ryu" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-10-06T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Invalid ISBNs in Open Library and Library of Congress Datasets" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Mingi Ryu"},"dateModified":"2026-10-06T00:00:00+00:00","datePublished":"2026-10-06T00:00:00+00:00","description":"The short version: Lots of invalid ISBNs, mostly not fixable, and that’s how things are.","headline":"Invalid ISBNs in Open Library and Library of Congress Datasets","mainEntityOfPage":{"@type":"WebPage","@id":"https://ryumingi.github.io/dev/2026/10/06/invalid-isbns.html"},"url":"https://ryumingi.github.io/dev/2026/10/06/invalid-isbns.html"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link rel="stylesheet" href="/assets/main.css">
+  <link type="application/atom+xml" rel="alternate" href="https://ryumingi.github.io/feed.xml" title="Mingi Ryu" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+
+  <body>
+    <header class="site-header">
+  <div class="wrapper site-header-inner">
+    <div>
+      <a class="site-title" href="/">Mingi Ryu</a>
+      <p class="site-description">Knowledge representation and reasoning</p>
+    </div>
+    <nav class="site-nav">
+        <a class="page-link" href="/archive/">Archive</a>
+        <a class="page-link" href="/tags/">Tags</a>
+        <a class="page-link" href="/links">Links</a>
+        <a class="page-link" href="/reading">Reading</a></nav>
+  </div>
+</header>
+
+    <main class="wrapper" id="content">
+      <article class="post">
+  <header class="post-header">
+    <h1 class="post-title">Invalid ISBNs in Open Library and Library of Congress Datasets</h1>
+    <p class="post-meta">
+      <time datetime="2026-10-06T00:00:00+00:00">October 6, 2026</time>
+      &middot; 2 min read
+      &middot; <a href="/tags/#dev">dev</a>
+    </p>
+  </header>
+
+  <div class="post-content">
+    <p>The short version: Lots of invalid ISBNs, mostly not fixable, and that’s how things are.</p>
+
+<h2 id="how-many-are-there">How many are there?</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Source</th>
+      <th>Field</th>
+      <th style="text-align: right">Bad checksum</th>
+      <th style="text-align: right">Wrong length / other</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Open Library</td>
+      <td>ISBN-10</td>
+      <td style="text-align: right">~70k</td>
+      <td style="text-align: right">~46k</td>
+    </tr>
+    <tr>
+      <td>Open Library</td>
+      <td>ISBN-13</td>
+      <td style="text-align: right">~27k</td>
+      <td style="text-align: right">(see below)</td>
+    </tr>
+    <tr>
+      <td>Library of Congress</td>
+      <td>ISBN-10</td>
+      <td style="text-align: right">11,348</td>
+      <td style="text-align: right">3,100 unknown length</td>
+    </tr>
+    <tr>
+      <td>Library of Congress</td>
+      <td>ISBN-13</td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right">1,912 with a non-978/979 prefix</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="what-they-looks-like">What they looks like?</h2>
+
+<p>Wrong length values in Open Library ISBN-10 are the largest bucket:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Pattern</th>
+      <th style="text-align: right">Rows</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>9 digits</td>
+      <td style="text-align: right">25.3k</td>
+      <td>Mostly SBN-era or truncated. Prepending a zero gives a valid ISBN-10 for ~5.9k</td>
+    </tr>
+    <tr>
+      <td>12 digits starting <code class="language-plaintext highlighter-rouge">978</code></td>
+      <td style="text-align: right">~2.4k</td>
+      <td>Check digit missing</td>
+    </tr>
+    <tr>
+      <td>8 digits or fewer</td>
+      <td style="text-align: right">~7.9k</td>
+      <td>Fragments, junk, even an ISSN</td>
+    </tr>
+    <tr>
+      <td>Non-numeric</td>
+      <td style="text-align: right">~1.5k</td>
+      <td>Prices like <code class="language-plaintext highlighter-rouge">$375.00</code>, catalog codes</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The ISBN-13 field is not clean: 156 ISBN-10s are stored in it, and there are placeholders such as <code class="language-plaintext highlighter-rouge">078073003990</code> (57 times) and <code class="language-plaintext highlighter-rouge">1234567890</code> (14 times).</p>
+
+<p>Library of Congress has its own flavor. Of its 3,100 unknown length values, 1,036 have 9 digits, 502 have 11, 510 are 1-3 digit placeholders, and 615 are 12-digit <code class="language-plaintext highlighter-rouge">978</code> values missing the check digit (384 validate once the check digit is appended). There are also typos like a letter O for zero (<code class="language-plaintext highlighter-rouge">O882970208</code>) and an <code class="language-plaintext highlighter-rouge">X</code> appended to an ISBN-13 body (<code class="language-plaintext highlighter-rouge">978999295454X</code>).</p>
+
+<p>Then there are 1,912 13-digit values with a <em>valid</em> checksum but a prefix other than 978/979. These are not errors so much as different things: about 800 are Bangladesh (984) and 169 are 977 serial EANs, which identify periodicals. One serial EAN appears 60 times. They are real barcodes, just not book ISBNs.</p>
+
+<h2 id="where-do-they-come-from">Where do they come from?</h2>
+
+<ul>
+  <li>Open Library bad-checksum ISBN-10s concentrate in 1970-99 and 2000-09. Only about 1.3k are pre-1970.</li>
+  <li>Open Library bad-checksum ISBN-13s are mostly 2000 and later, and dominated by Arabic-language publishers.</li>
+  <li>Library of Congress bad-checksum ISBN-10s are overwhelmingly 1970s: 8,756 of 11,348, with 1974 alone at 1,260. Publishers such as Masson, Praeger, and Folcroft Library Editions show up often.</li>
+</ul>
+
+<h2 id="why-cant-they-be-fixed">Why can’t they be fixed?</h2>
+
+<ul>
+  <li>Any bad checksum is exactly one digit change away from a valid one.</li>
+  <li>Adjacent transposition validates by pure chance about 59% of the time for OL ISBN-10s, so a “successful” transposition is not evidence of a typo.</li>
+  <li>The only real evidence is a sibling field in the same record. About 7.5% of OL bad ISBN-10s have an ISBN-13 with the same 9-digit core, so only the check digit is wrong. Library of Congress has 255 such cases. Even then, the record already carries the right ISBN, so the repair is usually redundant.</li>
+</ul>
+
+  </div>
+  <nav class="post-nav">
+    <a class="post-nav-prev" href="/dev/2026/03/15/occurrence-download.html">&larr; The Most Common Title on OpenAlex: `Occurrence Download`</a>
+  </nav>
+</article>
+
+    </main>
+    <footer class="site-footer">
+  <div class="wrapper site-footer-inner">
+    <span>&copy; 2026 Mingi Ryu</span>
+    <div class="footer-links"><a href="https://github.com/ryumingi" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/mryu/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="/feed.xml">RSS</a>
+    </div>
+  </div>
+</footer>
+
+  </body>
+</html>
